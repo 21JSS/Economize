@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Economize</string>
+    <string name="invalid_backup">El respaldo tiene una versión, estructura o importe incompatible. Revisa el archivo seleccionado.</string>
+    <string name="acknowledge">Entendido</string>
+</resources>

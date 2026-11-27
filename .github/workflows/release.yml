@@ -1,0 +1,66 @@
+name: Publicar versión Android
+
+on:
+  push:
+    tags:
+      - 'v[0-9]*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar Android SDK
+        run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Compilar y verificar la variante de distribución
+        run: bash gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease
+      - name: Comprobar versión del APK y preparar firma
+        shell: bash
+        run: |
+          set -euo pipefail
+          metadata=app/build/outputs/apk/release/output-metadata.json
+          version=$(jq -er '.elements | select(length == 1) | .[0].versionName' "$metadata")
+          [[ "$GITHUB_REF_NAME" == "v$version" ]] || { echo "La etiqueta debe coincidir con versionName."; exit 1; }
+          filename=$(jq -er '.elements[0].outputFile' "$metadata")
+          echo "UNSIGNED_APK=app/build/outputs/apk/release/$filename" >> "$GITHUB_ENV"
+      - name: Firmar el APK y calcular SHA-256
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?Falta el almacén de firma}" "${STORE_PASSWORD:?Falta la contraseña del almacén}"
+          : "${KEY_ALIAS:?Falta el alias}" "${KEY_PASSWORD:?Falta la contraseña de la clave}"
+          umask 077
+          keystore=$(mktemp "$RUNNER_TEMP/economize-signing.XXXXXX")
+          trap 'rm -f -- "$keystore"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/zipalign" -c -P 16 4 "$UNSIGNED_APK"
+          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out Economize.apk "$UNSIGNED_APK"
+          "$tools/apksigner" verify --verbose Economize.apk
+          sha256sum Economize.apk > SHA256SUMS.txt
+      - name: Publicar en GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" Economize.apk SHA256SUMS.txt \
+            --verify-tag --title "Economize $GITHUB_REF_NAME" --generate-notes
