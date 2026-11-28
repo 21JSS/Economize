@@ -2,6 +2,8 @@
 
 ## Publicar una nueva versión
 
+El flujo incluye `update.json` como archivo de la release estable junto al APK. Genera `versionCode` y `versionName` a partir del APK compilado. La app compara el código numérico con el instalado y abre la descarga de esa versión concreta. Mantén el nombre de archivo `Economize.apk` y las etiquetas con el formato `v1.2` o `v1.2.1`.
+
 1. Configura una vez los secretos de GitHub Actions del repositorio indicados abajo. Conserva una copia segura del mismo almacén de firma para futuras actualizaciones.
 2. Incrementa `versionCode` y actualiza `versionName` en [la configuración Android](../app/build.gradle.kts). Ejecuta las pruebas y sube ese commit al repositorio.
 3. Crea y sube una etiqueta con el prefijo `v` y el valor exacto de `versionName`. Por ejemplo, si la versión es `1.1`, usa `git tag -a v1.1 -m "Economize 1.1"` y después `git push origin v1.1`.

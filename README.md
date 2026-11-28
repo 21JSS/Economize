@@ -4,6 +4,8 @@ Economize es un punto de venta sin conexión para pequeños negocios. Desde el m
 
 **Disponible para Android 8.0 o superior.** [Versiones y descargas](https://github.com/21JSS/Economize/releases)
 
+Desde la versión 1.1, al abrir Economize se consulta como máximo una vez al día si hay una actualización en GitHub. En **Inicio** puedes elegir **Actualizar** para descargar el APK oficial y confirmar su instalación en Android, o **Más tarde** para aplazar el aviso un día. La consulta utiliza la conexión a Internet sin enviar los datos del negocio. Las ventas funcionan sin conexión. Quienes tengan la versión 1.0 pueden instalar la primera actualización desde el enlace de descargas.
+
 ## Del catálogo al cierre del día
 
 - **Menú** reúne tus productos por categoría. Define un precio, añade el costo si lo conoces y pausa los artículos que ya no ofreces. Las ventas anteriores conservan los precios y costos originales.

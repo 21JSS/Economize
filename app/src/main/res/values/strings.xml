@@ -2,4 +2,8 @@
     <string name="app_name">Economize</string>
     <string name="invalid_backup">El respaldo tiene una versión, estructura o importe incompatible. Revisa el archivo seleccionado.</string>
     <string name="acknowledge">Entendido</string>
+    <string name="update_available">Economize %1$s está disponible</string>
+    <string name="update_now">Actualizar</string>
+    <string name="update_later">Más tarde</string>
+    <string name="update_browser_missing">Abre GitHub Releases de Economize en un navegador para descargar la actualización.</string>
 </resources>

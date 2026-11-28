@@ -64,7 +64,8 @@ fun BusinessLogo(encoded: String?, size: Dp) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BusinessApp(vm: BusinessViewModel, onSaleRecorded: suspend (Context) -> Unit = ::playSaleTone) {
+fun BusinessApp(vm: BusinessViewModel, updateNotice: @Composable () -> Unit = {},
+                onSaleRecorded: suspend (Context) -> Unit = ::playSaleTone) {
     val state by vm.state.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
     val b = (state as? LoadState.Ready)?.business
@@ -168,6 +169,7 @@ fun BusinessApp(vm: BusinessViewModel, onSaleRecorded: suspend (Context) -> Unit
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 SnackbarHost(snack)
+                if (configured && route == "home") updateNotice()
                 Box(Modifier.widthIn(max = 900.dp).fillMaxSize()) {
                     when {
                         state is LoadState.Failed ->

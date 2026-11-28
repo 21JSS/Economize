@@ -64,3 +64,11 @@ La verificación física del nivel sonoro en altavoces, TalkBack en hardware, la
 ## Distribución en GitHub
 
 La variante release compiló con assembleRelease. Pasaron testReleaseUnitTest y lintRelease, y zipalign verificó la alineación del APK de distribución antes de firmarlo. El flujo de GitHub Actions se activa al subir una etiqueta de versión, verifica su coincidencia con el APK y usa los secretos de firma del mantenedor. La publicación remota del primer instalador se ejecutará al crear esa primera versión.
+
+## Actualizaciones desde GitHub · versión 1.1
+
+El aviso compara el código de versión publicado con el instalado. Las preferencias de actualización se guardan aparte del negocio. Se conserva el esquema de Room y el formato de respaldo de la versión 1.0.
+
+En Windows, la primera ejecución de Gradle terminó durante la configuración porque el daemon no encontró la cadena de herramientas Java 17. Se indicó la instalación local al wrapper con `"-Porg.gradle.java.installations.paths=$env:JAVA_HOME"`.
+
+Se generó el APK debug 1.1 (código 2). Pasaron las 10 pruebas unitarias y las 15 instrumentadas en el Pixel 9 con Android 15. Se comprobó que una versión igual queda oculta, una superior se anuncia y el aplazamiento se conserva al volver a consultar. Lint finalizó sin errores.

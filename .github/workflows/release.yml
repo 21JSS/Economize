@@ -38,6 +38,7 @@ jobs:
           metadata=app/build/outputs/apk/release/output-metadata.json
           version=$(jq -er '.elements | select(length == 1) | .[0].versionName' "$metadata")
           [[ "$GITHUB_REF_NAME" == "v$version" ]] || { echo "La etiqueta debe coincidir con versionName."; exit 1; }
+          jq -e '.elements[0] | {versionCode, versionName} | select((.versionCode | type) == "number" and (.versionName | test("^[0-9]+([.][0-9]+)*$")))' "$metadata" > update.json
           filename=$(jq -er '.elements[0].outputFile' "$metadata")
           echo "UNSIGNED_APK=app/build/outputs/apk/release/$filename" >> "$GITHUB_ENV"
       - name: Firmar el APK y calcular SHA-256
@@ -65,5 +66,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" Economize.apk SHA256SUMS.txt \
+          gh release create "$GITHUB_REF_NAME" Economize.apk SHA256SUMS.txt update.json \
             --verify-tag --title "Economize $GITHUB_REF_NAME" --generate-notes
