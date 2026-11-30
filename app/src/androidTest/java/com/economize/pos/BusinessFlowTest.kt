@@ -99,7 +99,8 @@ class BusinessFlowTest {
         waitFor(hasText("Carrito · 1"))
         tap("Inicio")
         waitFor(hasText("Resumen del negocio"))
-        tap("Vender")
+        ui.onNodeWithContentDescription("Nuevo registro").performClick()
+        tap("Nueva venta")
         waitFor(hasText("Carrito · 1"))
         tap("Cobrar venta")
         assertEquals(0, saleConfirmations.get())
@@ -118,9 +119,9 @@ class BusinessFlowTest {
         runBlocking { f.repo.profile(f.profile) }
         start()
         fun record(income: Boolean) {
-            waitFor(hasContentDescription("Registrar movimiento"))
-            ui.onNodeWithContentDescription("Registrar movimiento").performClick()
-            if (!income) tap("Gasto o inversión")
+            waitFor(hasContentDescription("Nuevo registro"))
+            ui.onNodeWithContentDescription("Nuevo registro").performClick()
+            tap(if (income) "Agregar ingreso" else "Registrar gasto o inversión")
             field("Concepto", if (income) "Pedido" else "Luz")
             field("Importe · MXN", if (income) "100" else "30")
             sheetButton("Guardar movimiento")

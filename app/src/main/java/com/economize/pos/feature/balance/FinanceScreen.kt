@@ -32,8 +32,6 @@ fun FinanceScreen(
     b: Business,
     vm: BusinessViewModel,
     balance: Boolean,
-    sell: () -> Unit,
-    add: (String) -> Unit,
 ) {
     var period by rememberSaveable { mutableStateOf(if (balance) Period.ALL else Period.TODAY) }
     var filter by rememberSaveable { mutableStateOf(HistoryFilter.ALL) }
@@ -153,20 +151,6 @@ fun FinanceScreen(
                 }
             }
         }
-        if (!balance)
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Section(s(R.string.quick_actions))
-                    Row(
-                        Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Button(sell) { Text(s(R.string.sell_menu)) }
-                        OutlinedButton({ add("income") }) { Text(s(R.string.add_income)) }
-                        OutlinedButton({ add("expense") }) { Text(s(R.string.record_expense)) }
-                    }
-                }
-            }
         if (!balance && b.profile.showChart) item { DailyChart(data.days, code) }
         item { Section(if (balance) s(R.string.history) else s(R.string.recent_movements)) }
         if (balance)

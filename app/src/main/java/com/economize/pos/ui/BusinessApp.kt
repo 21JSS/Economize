@@ -95,6 +95,7 @@ fun BusinessApp(vm: BusinessViewModel, updateNotice: @Composable () -> Unit = {}
         val route = entry?.destination?.route ?: "home"
         val configured = b?.profile?.configured == true
         var newMovement by rememberSaveable { mutableStateOf<String?>(null) }
+        var choosingAction by rememberSaveable { mutableStateOf(false) }
         fun navigate(key: String) {
             if (key == nav.currentDestination?.route) return
             if (key == "home" && nav.popBackStack("home", inclusive = false, saveState = true))
@@ -159,8 +160,8 @@ fun BusinessApp(vm: BusinessViewModel, updateNotice: @Composable () -> Unit = {}
             },
             floatingActionButton = {
                 if (configured && route in listOf("home", "balance"))
-                    FloatingActionButton({ newMovement = "income" }) {
-                        Icon(Icons.Default.Add, s(R.string.record_movement))
+                    FloatingActionButton({ if (route == "home") choosingAction = true else newMovement = "income" }) {
+                        Icon(Icons.Default.Add, s(if (route == "home") R.string.new_record else R.string.record_movement))
                     }
             },
         ) { inset ->
@@ -186,8 +187,6 @@ fun BusinessApp(vm: BusinessViewModel, updateNotice: @Composable () -> Unit = {}
                                         b,
                                         vm,
                                         false,
-                                        { navigate("pos") },
-                                        { newMovement = it },
                                     )
                                 }
                                 composable("balance") {
@@ -195,8 +194,6 @@ fun BusinessApp(vm: BusinessViewModel, updateNotice: @Composable () -> Unit = {}
                                         b,
                                         vm,
                                         true,
-                                        { navigate("pos") },
-                                        { newMovement = it },
                                     )
                                 }
                                 composable("pos") { SalesScreen(b, vm) { newMovement = "income" } }
@@ -208,6 +205,19 @@ fun BusinessApp(vm: BusinessViewModel, updateNotice: @Composable () -> Unit = {}
                     }
                     if (busy)
                         LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
+                }
+            }
+            if (choosingAction && configured) {
+                Sheet(s(R.string.new_record), { choosingAction = false }) {
+                    Button({ choosingAction = false; navigate("pos") }, Modifier.fillMaxWidth()) {
+                        Text(s(R.string.new_sale))
+                    }
+                    OutlinedButton({ choosingAction = false; newMovement = "income" }, Modifier.fillMaxWidth()) {
+                        Text(s(R.string.add_income))
+                    }
+                    OutlinedButton({ choosingAction = false; newMovement = "expense" }, Modifier.fillMaxWidth()) {
+                        Text(s(R.string.record_expense))
+                    }
                 }
             }
             if (b != null && newMovement != null)

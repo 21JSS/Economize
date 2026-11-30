@@ -6,4 +6,6 @@
     <string name="update_now">Actualizar</string>
     <string name="update_later">Más tarde</string>
     <string name="update_browser_missing">Abre GitHub Releases de Economize en un navegador para descargar la actualización.</string>
+    <string name="new_record">Nuevo registro</string>
+    <string name="new_sale">Nueva venta</string>
 </resources>
